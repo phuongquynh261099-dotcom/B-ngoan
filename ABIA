@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BÉ NGOAN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6ff;color:#24304a;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#3678f5,#7658e8);color:white;padding:28px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:18px;border-radius:18px;margin:14px 0;box-shadow:0 4px 15px #263d6810}
+h2{font-size:18px;margin:0 0 14px}
+.big{font-size:34px;font-weight:bold;color:#3978ef}
+.muted{color:#7b8499;font-size:14px}
+.bar{height:12px;background:#e8edfa;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:#4384f5;width:0%;transition:.3s}
+button{border:0;border-radius:12px;padding:12px 16px;background:#3978ef;color:white;font-weight:bold;font-size:15px;margin:4px;cursor:pointer}
+button.secondary{background:#edf2ff;color:#376bd0}
+input{padding:12px;border:1px solid #dce2ef;border-radius:10px;width:100%;font-size:15px;margin:7px 0}
+nav{display:flex;gap:8px}
+nav button{flex:1;font-size:13px;padding:12px 5px}
+.task{padding:12px 0;border-bottom:1px solid #edf0f6;display:flex;justify-content:space-between;gap:8px}
+.done{text-decoration:line-through;color:#999}
+.hidden{display:none}
+footer{text-align:center;color:#8992a5;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌈 BÉ NGOAN</h1>
+<p>Đồng hành cùng con học tập và trưởng thành</p>
+</header>
+<main>
+<nav>
+<button onclick="show('parent')">👨‍👩‍👧 Phụ huynh</button>
+<button class="secondary" onclick="show('child')">🧒 Bé sử dụng</button>
+</nav>
+
+<section id="parent">
+<div class="card">
+<h2>⏱️ Thời gian sử dụng hôm nay</h2>
+<div class="big"><span id="used">0</span> / 120 phút</div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<p class="muted" id="remaining">Còn 120 phút hôm nay</p>
+<button onclick="addTime()">+5 phút (mô phỏng)</button>
+<button class="secondary" onclick="resetTime()">Đặt lại ngày</button>
+</div>
+
+<div class="card">
+<h2>📚 Giao nhiệm vụ học tập</h2>
+<input id="taskInput" placeholder="Ví dụ: Đọc bài 15 phút">
+<button onclick="addTask()">+ Giao nhiệm vụ</button>
+<div id="tasks"></div>
+</div>
+
+<div class="card">
+<h2>📊 Báo cáo hôm nay</h2>
+<p>Thời gian đã dùng: <b id="reportUsed">0 phút</b></p>
+<p>Nhiệm vụ hoàn thành: <b id="reportDone">0</b></p>
+<p>Nhiệm vụ còn lại: <b id="reportLeft">0</b></p>
+</div>
+</section>
+
+<section id="child" class="hidden">
+<div class="card">
+<h2>⭐ Chào con!</h2>
+<p>Hãy hoàn thành nhiệm vụ để trở thành bé ngoan nhé!</p>
+<h2>📚 Nhiệm vụ của con</h2>
+<div id="childTasks"></div>
+</div>
+<div class="card">
+<h2>💖 Lời nhắc</h2>
+<p>Học tập chăm chỉ, vui chơi hợp lý và nhớ nghỉ ngơi nhé!</p>
+</div>
+</section>
+</main>
+<footer>BÉ NGOAN • Phiên bản thử nghiệm</footer>
+
+<script>
+let used=Number(localStorage.getItem('used')||0);
+let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+
+function save(){
+localStorage.setItem('used',used);
+localStorage.setItem('tasks',JSON.stringify(tasks));
+render();
+}
+function addTime(){
+used=Math.min(120,used+5);
+save();
+}
+function resetTime(){
+if(confirm('Đặt lại thời gian hôm nay?')){
+used=0;save();
+}
+}
+function addTask(){
+let v=document.getElementById('taskInput').value.trim();
+if(!v)return;
+tasks.push({name:v,done:false});
+document.getElementById('taskInput').value='';
+save();
+}
+function complete(i){
+tasks[i].done=!tasks[i].done;
+save();
+}
+function render(){
+document.getElementById('used').textContent=used;
+document.getElementById('progress').style.width=Math.min(100,used/120*100)+'%';
+document.getElementById('remaining').textContent=
+used>=120?'Đã hết thời gian hôm nay!':'Còn '+(120-used)+' phút hôm nay';
+document.getElementById('reportUsed').textContent=used+' phút';
+document.getElementById('reportDone').textContent=tasks.filter(t=>t.done).length;
+document.getElementById('reportLeft').textContent=tasks.filter(t=>!t.done).length;
+let html=tasks.map((t,i)=>`<div class="task"><span class="${t.done?'done':''}">${t.name}</span><button class="secondary" onclick="complete(${i})">${t.done?'Đã xong':'Hoàn thành'}</button></div>`).join('');
+document.getElementById('tasks').innerHTML=html||'<p class="muted">Chưa có nhiệm vụ nào.</p>';
+document.getElementById('childTasks').innerHTML=html||'<p class="muted">Con chưa có nhiệm vụ.</p>';
+}
+function show(page){
+document.getElementById('parent').classList.toggle('hidden',page!=='parent');
+document.getElementById('child').classList.toggle('hidden',page!=='child');
+}
+render();
+</script>
+</body>
+</html>
